@@ -1,0 +1,25 @@
+# =============================================================================
+# 02_Code_Source/fog/mosquitto/config/acl.template - contrôle d'accès (ACL)
+# init_mosquitto.sh en tire le fichier "acl" (equipe03 remplacé par TEAM_ID du .env).
+# Principe du moindre privilège : chaque compte ne voit que ce dont il a besoin.
+# Ne pas éditer le fichier "acl" généré : modifier ce modèle puis relancer le script.
+# =============================================================================
+
+# Service Python du Fog : lit les mesures de l'Edge, publie score et seuils
+user fog
+topic read m2i2a/equipe03/edge/#
+topic readwrite m2i2a/equipe03/fog/#
+
+# Node-RED (tableau de bord local) : lecture seule de toute l'arborescence
+user nodered
+topic read m2i2a/equipe03/#
+
+# Nœud Edge émulé en Python (option E) : écrit ses mesures, lit ses seuils
+user edge
+topic write m2i2a/equipe03/edge/#
+topic read m2i2a/equipe03/fog/pompe01/config
+
+# Compte d'observation pour les preuves (mosquitto_sub -v) : lecture seule
+user admin
+topic read m2i2a/equipe03/#
+topic read $SYS/#
