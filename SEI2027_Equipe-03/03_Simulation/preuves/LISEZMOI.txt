@@ -1,0 +1,23 @@
+Dossier preuves - Equipe 03 PumpGuard AI (Jalon 2)
+Simulation Wokwi : https://wokwi.com/projects/481856460956575745
+
+--- Edge (Wokwi, ESP32) - captures du 02/12/2026 ---
+01_edge_circuit_demarrage.png        Wi-Fi + MQTT connectes, publication sur m2i2a/equipe03/edge/pompe01
+02_edge_fonctionnement_normal.png    Etat NORMAL (vibration 0, 45 C, 10,15 A)
+03a/03b_balourd_*.png                Y = 0,15 g -> balourd_suspect, CRITIQUE, LED rouge
+04a/04b_desalignement_*.png          X = 0,1 g -> desalignement_suspect, CRITIQUE, LED rouge
+05_cavitation_alerte.png             vibration 3,15 mm/s + courant 6,8 A -> cavitation_suspectee, LED jaune
+06a/06b_surchauffe_*.png             DHT22 a 78 C -> surchauffe_palier, CRITIQUE, latence ~6 ms
+07a/07b_acquittement_*.png           retour a 45 C puis bouton ACQUIT -> LED eteinte, NORMAL
+
+--- Fog (Docker) - preuves du 27/11/2026 ---
+10_fog_compose_ps.txt                Conteneurs Mosquitto, Node-RED, service Python actifs
+11_fog_mosquitto_logs.txt            Logs du broker et du pont
+12_fog_service_logs.txt              Logs du service : score de sante, envoi au Cloud
+14a/14b/14c_securite_*.png           Acces anonyme refuse, mauvais mot de passe refuse, API sans cle refusee
+15a-15d_coupure_*.png                Coupure du Cloud : mise en tampon (28 mesures) puis reprise (0 perte)
+
+--- Cloud (FastAPI) ---
+20_cloud_dernieres_mesures.png       GET /api/mesures/dernieres
+
+Remarque : les pannes sont simulees en reglant les capteurs virtuels de Wokwi.

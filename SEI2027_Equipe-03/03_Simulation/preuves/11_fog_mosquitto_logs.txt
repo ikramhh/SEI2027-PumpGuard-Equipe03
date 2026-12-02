@@ -1,0 +1,21 @@
+fog-mosquitto  | 2026-11-27T15:01:58: Info: running mosquitto as user: mosquitto.
+fog-mosquitto  | 2026-11-27T15:01:58: mosquitto version 2.1.4 starting
+fog-mosquitto  | 2026-11-27T15:01:58: Config loaded from /mosquitto/config/mosquitto.conf.
+fog-mosquitto  | 2026-11-27T15:01:58: Bridge support available.
+fog-mosquitto  | 2026-11-27T15:01:58: Persistence support available.
+fog-mosquitto  | 2026-11-27T15:01:58: TLS support available.
+fog-mosquitto  | 2026-11-27T15:01:58: TLS-PSK support available.
+fog-mosquitto  | 2026-11-27T15:01:58: Websockets support available.
+fog-mosquitto  | 2026-11-27T15:01:58: Plugin builtin-security has registered to receive 'basic-auth' events.
+fog-mosquitto  | 2026-11-27T15:01:58: Plugin builtin-security has registered to receive 'acl-check' events.
+fog-mosquitto  | 2026-11-27T15:01:58: Opening ipv4 listen socket on port 1883.
+fog-mosquitto  | 2026-11-27T15:01:58: Opening ipv6 listen socket on port 1883.
+fog-mosquitto  | 2026-11-27T15:01:58: Connecting bridge pont-emqx (broker.emqx.io:1883)
+fog-mosquitto  | 2026-11-27T15:01:58: mosquitto version 2.1.4 running
+fog-mosquitto  | 2026-11-27T15:02:04: New connection from 172.19.0.3:58207 on port 1883.
+fog-mosquitto  | 2026-11-27T15:02:04: New client connected from 172.19.0.3:58207 as fog-service-equipe03-pompe01 (p4, c1, k30, u'fog').
+fog-mosquitto  | 2026-11-27T15:33:52: Saving in-memory database to /mosquitto/data//mosquitto.db.
+fog-mosquitto  | 2026-11-27T15:34:03: Client local.m2i2a-equipe03-fog-pont [(null):0] disconnected: connection closed by client.
+fog-mosquitto  | 2026-11-27T15:34:03: Bridge pont-emqx connection was stable enough, resetting backoff
+fog-mosquitto  | 2026-11-27T15:34:03: Bridge pont-emqx next backoff will be 5000 ms
+fog-mosquitto  | 2026-11-27T15:34:07: Connecting bridge pont-emqx (broker.emqx.io:1883)

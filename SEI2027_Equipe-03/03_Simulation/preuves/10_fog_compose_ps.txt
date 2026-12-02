@@ -1,0 +1,4 @@
+NAME            IMAGE                  COMMAND                  SERVICE       CREATED          STATUS                    PORTS
+fog-mosquitto   eclipse-mosquitto:2    "/docker-entrypoint.…"   mosquitto     50 minutes ago   Up 50 minutes             0.0.0.0:1883->1883/tcp, [::]:1883->1883/tcp
+fog-nodered     nodered/node-red:4.0   "./entrypoint.sh"        nodered       50 minutes ago   Up 50 minutes (healthy)   0.0.0.0:1880->1880/tcp, [::]:1880->1880/tcp
+fog-service     fog-fog-service        "python service.py"      fog-service   50 minutes ago   Up 50 minutes             

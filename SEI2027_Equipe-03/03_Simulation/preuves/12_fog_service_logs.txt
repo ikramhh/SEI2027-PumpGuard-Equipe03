@@ -1,0 +1,233 @@
+fog-service  | 2026-11-27T16:02:04 [FOG] INFO Démarrage du service Fog : équipe=equipe03 device=pompe01 cloud=http://host.docker.internal:8000 base=/data/fog_buffer.db
+fog-service  | 2026-11-27T16:02:04 [FOG] INFO Connecté au broker local mosquitto:1883 en tant que 'fog'
+fog-service  | 2026-11-27T16:02:04 [FOG] INFO Abonné à m2i2a/equipe03/edge/pompe01/# (QoS 1)
+fog-service  | 2026-11-27T16:02:04 [FOG] INFO Seuils v1 publiés (retenus) sur m2i2a/equipe03/fog/pompe01/config : {'device': 'pompe01', 'version': 1, 'vib_avert_mms': 2.8, 'vib_crit_mms': 4.5, 'temp_avert_c': 65.0, 'temp_crit_c': 75.0, 'i_min_a': 3.0, 'i_max_avert_a': 14.0, 'i_max_crit_a': 17.0}
+fog-service  | 2026-11-27T16:35:18 [FOG] INFO Statut de l'Edge : {'statut': 'en_ligne', 'fw': '1.0.0-J2', 'ip': '10.10.0.2'}
+fog-service  | 2026-11-27T16:35:18 [FOG] INFO seq=0 vib=0 mm/s T=45 C I=0 A etat_edge=NORMAL -> score=100.0 % (ARRET) tendance=None %/min lat=None ms
+fog-service  | 2026-11-27T16:35:18 [FOG] INFO seq=1 vib=0 mm/s T=45 C I=0 A etat_edge=NORMAL -> score=100.0 % (ARRET) tendance=None %/min lat=None ms
+fog-service  | 2026-11-27T16:35:19 [FOG] INFO seq=2 vib=0 mm/s T=45 C I=0 A etat_edge=NORMAL -> score=100.0 % (ARRET) tendance=None %/min lat=None ms
+fog-service  | 2026-11-27T16:35:19 [FOG] INFO seq=3 vib=0 mm/s T=45 C I=0 A etat_edge=NORMAL -> score=100.0 % (ARRET) tendance=None %/min lat=None ms
+fog-service  | 2026-11-27T16:35:19 [FOG] INFO seq=4 vib=0 mm/s T=45 C I=0 A etat_edge=NORMAL -> score=100.0 % (ARRET) tendance=None %/min lat=None ms
+fog-service  | 2026-11-27T16:35:20 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 5 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:35:20 [FOG] INFO seq=5 vib=0 mm/s T=45 C I=4.24 A etat_edge=NORMAL -> score=60.7 % (SURVEILLER) tendance=None %/min lat=565 ms
+fog-service  | 2026-11-27T16:35:22 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:35:22 [FOG] INFO seq=6 vib=0 mm/s T=45 C I=9.86 A etat_edge=NORMAL -> score=72.5 % (SURVEILLER) tendance=None %/min lat=1165 ms
+fog-service  | 2026-11-27T16:35:24 [FOG] INFO seq=7 vib=0 mm/s T=45 C I=9.74 A etat_edge=NORMAL -> score=80.7 % (SURVEILLER) tendance=None %/min lat=1947 ms
+fog-service  | 2026-11-27T16:35:24 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 2 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:35:26 [FOG] INFO seq=8 vib=0 mm/s T=45 C I=9.77 A etat_edge=NORMAL -> score=86.5 % (BON) tendance=None %/min lat=3045 ms
+fog-service  | 2026-11-27T16:35:26 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:35:28 [FOG] INFO seq=9 vib=0 mm/s T=45 C I=9.77 A etat_edge=NORMAL -> score=90.6 % (BON) tendance=None %/min lat=3969 ms
+fog-service  | 2026-11-27T16:35:28 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:35:30 [FOG] INFO seq=10 vib=0 mm/s T=45 C I=9.77 A etat_edge=NORMAL -> score=93.4 % (BON) tendance=None %/min lat=5160 ms
+fog-service  | 2026-11-27T16:35:30 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:35:32 [FOG] INFO seq=11 vib=0 mm/s T=45 C I=9.77 A etat_edge=NORMAL -> score=95.4 % (BON) tendance=None %/min lat=6100 ms
+fog-service  | 2026-11-27T16:35:32 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:35:34 [FOG] INFO seq=12 vib=0 mm/s T=45 C I=9.77 A etat_edge=NORMAL -> score=96.8 % (BON) tendance=None %/min lat=6820 ms
+fog-service  | 2026-11-27T16:35:34 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:35:36 [FOG] INFO seq=13 vib=0 mm/s T=45 C I=9.77 A etat_edge=NORMAL -> score=97.7 % (BON) tendance=None %/min lat=8023 ms
+fog-service  | 2026-11-27T16:35:36 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:35:37 [FOG] INFO seq=14 vib=0 mm/s T=45 C I=9.77 A etat_edge=NORMAL -> score=98.4 % (BON) tendance=None %/min lat=8084 ms
+fog-service  | 2026-11-27T16:35:38 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:35:38 [FOG] INFO seq=15 vib=0 mm/s T=45 C I=9.77 A etat_edge=NORMAL -> score=98.9 % (BON) tendance=None %/min lat=8676 ms
+fog-service  | 2026-11-27T16:35:40 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:35:40 [FOG] INFO seq=16 vib=0 mm/s T=45 C I=9.77 A etat_edge=NORMAL -> score=99.2 % (BON) tendance=None %/min lat=9478 ms
+fog-service  | 2026-11-27T16:35:42 [FOG] INFO seq=17 vib=0 mm/s T=45 C I=9.77 A etat_edge=NORMAL -> score=99.5 % (BON) tendance=None %/min lat=9998 ms
+fog-service  | 2026-11-27T16:35:42 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 2 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:35:44 [FOG] INFO seq=18 vib=0 mm/s T=45 C I=9.77 A etat_edge=NORMAL -> score=99.6 % (BON) tendance=None %/min lat=10991 ms
+fog-service  | 2026-11-27T16:35:44 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:35:46 [FOG] INFO seq=19 vib=0 mm/s T=45 C I=9.77 A etat_edge=NORMAL -> score=99.7 % (BON) tendance=None %/min lat=12717 ms
+fog-service  | 2026-11-27T16:35:50 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:36:14 [FOG] INFO Statut de l'Edge : {'statut': 'hors_ligne'}
+fog-service  | 2026-11-27T16:36:56 [FOG] INFO Statut de l'Edge : {'statut': 'en_ligne', 'fw': '1.0.0-J2', 'ip': '10.10.0.2'}
+fog-service  | 2026-11-27T16:36:56 [FOG] INFO seq=0 vib=0 mm/s T=45 C I=9.77 A etat_edge=NORMAL -> score=99.8 % (BON) tendance=8.039 %/min lat=None ms
+fog-service  | 2026-11-27T16:36:57 [FOG] INFO seq=1 vib=0 mm/s T=45 C I=9.77 A etat_edge=NORMAL -> score=99.9 % (BON) tendance=6.501 %/min lat=None ms
+fog-service  | 2026-11-27T16:36:57 [FOG] INFO seq=2 vib=0 mm/s T=45 C I=9.77 A etat_edge=NORMAL -> score=99.9 % (BON) tendance=5.916 %/min lat=None ms
+fog-service  | 2026-11-27T16:36:57 [FOG] INFO seq=3 vib=0 mm/s T=45 C I=9.77 A etat_edge=NORMAL -> score=99.9 % (BON) tendance=5.613 %/min lat=None ms
+fog-service  | 2026-11-27T16:36:57 [FOG] INFO seq=4 vib=0 mm/s T=45 C I=9.77 A etat_edge=NORMAL -> score=100.0 % (BON) tendance=5.423 %/min lat=None ms
+fog-service  | 2026-11-27T16:36:58 [FOG] INFO seq=5 vib=0 mm/s T=45 C I=9.77 A etat_edge=NORMAL -> score=100.0 % (BON) tendance=5.293 %/min lat=None ms
+fog-service  | 2026-11-27T16:36:58 [FOG] INFO seq=6 vib=0 mm/s T=45 C I=9.77 A etat_edge=NORMAL -> score=100.0 % (BON) tendance=5.196 %/min lat=None ms
+fog-service  | 2026-11-27T16:36:58 [FOG] INFO seq=7 vib=0 mm/s T=45 C I=9.77 A etat_edge=NORMAL -> score=100.0 % (BON) tendance=5.123 %/min lat=None ms
+fog-service  | 2026-11-27T16:36:58 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:36:59 [FOG] INFO seq=8 vib=0 mm/s T=45 C I=9.77 A etat_edge=NORMAL -> score=100.0 % (BON) tendance=5.058 %/min lat=None ms
+fog-service  | 2026-11-27T16:37:00 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 3 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:37:02 [FOG] INFO seq=9 vib=0 mm/s T=45 C I=9.77 A etat_edge=NORMAL -> score=100.0 % (BON) tendance=4.99 %/min lat=None ms
+fog-service  | 2026-11-27T16:37:02 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:37:04 [FOG] INFO seq=10 vib=0 mm/s T=45 C I=9.77 A etat_edge=NORMAL -> score=100.0 % (BON) tendance=4.921 %/min lat=None ms
+fog-service  | 2026-11-27T16:37:04 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:37:06 [FOG] INFO seq=11 vib=0 mm/s T=45 C I=9.77 A etat_edge=NORMAL -> score=100.0 % (BON) tendance=4.852 %/min lat=773 ms
+fog-service  | 2026-11-27T16:37:06 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:37:32 [FOG] INFO Statut de l'Edge : {'statut': 'hors_ligne'}
+fog-service  | 2026-11-27T16:38:04 [FOG] INFO Statut de l'Edge : {'statut': 'en_ligne', 'fw': '1.0.0-J2', 'ip': '10.10.0.2'}
+fog-service  | 2026-11-27T16:38:05 [FOG] INFO seq=12 vib=0 mm/s T=45 C I=9.77 A etat_edge=NORMAL -> score=100.0 % (BON) tendance=4.317 %/min lat=58588 ms
+fog-service  | 2026-11-27T16:38:06 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:38:08 [FOG] INFO seq=13 vib=0 mm/s T=45 C I=9.77 A etat_edge=NORMAL -> score=100.0 % (BON) tendance=3.951 %/min lat=60065 ms
+fog-service  | 2026-11-27T16:38:08 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:38:10 [FOG] INFO seq=14 vib=0 mm/s T=45 C I=9.77 A etat_edge=NORMAL -> score=100.0 % (BON) tendance=3.685 %/min lat=61111 ms
+fog-service  | 2026-11-27T16:38:10 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:38:12 [FOG] INFO seq=15 vib=0 mm/s T=45 C I=9.77 A etat_edge=NORMAL -> score=100.0 % (BON) tendance=3.478 %/min lat=62836 ms
+fog-service  | 2026-11-27T16:38:14 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:38:15 [FOG] INFO seq=16 vib=0 mm/s T=45 C I=9.77 A etat_edge=NORMAL -> score=100.0 % (BON) tendance=3.313 %/min lat=63986 ms
+fog-service  | 2026-11-27T16:38:16 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:38:17 [FOG] INFO seq=17 vib=0 mm/s T=45 C I=9.77 A etat_edge=NORMAL -> score=100.0 % (BON) tendance=3.177 %/min lat=65200 ms
+fog-service  | 2026-11-27T16:38:18 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:38:19 [FOG] INFO seq=18 vib=0 mm/s T=45 C I=9.77 A etat_edge=NORMAL -> score=100.0 % (BON) tendance=3.062 %/min lat=66520 ms
+fog-service  | 2026-11-27T16:38:20 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:38:22 [FOG] INFO seq=19 vib=0 mm/s T=45 C I=9.77 A etat_edge=NORMAL -> score=100.0 % (BON) tendance=2.963 %/min lat=67938 ms
+fog-service  | 2026-11-27T16:38:23 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:38:24 [FOG] INFO seq=20 vib=0 mm/s T=45 C I=9.77 A etat_edge=NORMAL -> score=100.0 % (BON) tendance=2.876 %/min lat=69122 ms
+fog-service  | 2026-11-27T16:38:25 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:38:26 [FOG] INFO seq=21 vib=0 mm/s T=45 C I=9.77 A etat_edge=NORMAL -> score=100.0 % (BON) tendance=2.799 %/min lat=70206 ms
+fog-service  | 2026-11-27T16:38:27 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:38:30 [FOG] INFO seq=22 vib=0 mm/s T=45 C I=9.77 A etat_edge=NORMAL -> score=100.0 % (BON) tendance=2.727 %/min lat=73090 ms
+fog-service  | 2026-11-27T16:38:31 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:38:32 [FOG] INFO seq=23 vib=0 mm/s T=45 C I=9.77 A etat_edge=NORMAL -> score=100.0 % (BON) tendance=2.662 %/min lat=74253 ms
+fog-service  | 2026-11-27T16:38:33 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:38:34 [FOG] INFO seq=24 vib=0 mm/s T=45 C I=9.77 A etat_edge=NORMAL -> score=100.0 % (BON) tendance=2.603 %/min lat=75413 ms
+fog-service  | 2026-11-27T16:38:35 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:38:36 [FOG] INFO seq=25 vib=0 mm/s T=45 C I=9.77 A etat_edge=NORMAL -> score=100.0 % (BON) tendance=2.549 %/min lat=76267 ms
+fog-service  | 2026-11-27T16:38:37 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:38:38 [FOG] INFO seq=26 vib=0 mm/s T=45 C I=9.77 A etat_edge=NORMAL -> score=100.0 % (BON) tendance=2.499 %/min lat=77390 ms
+fog-service  | 2026-11-27T16:38:39 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:38:40 [FOG] INFO seq=27 vib=0 mm/s T=45 C I=9.77 A etat_edge=NORMAL -> score=100.0 % (BON) tendance=2.453 %/min lat=78130 ms
+fog-service  | 2026-11-27T16:38:41 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:38:42 [FOG] INFO seq=28 vib=0 mm/s T=45 C I=9.77 A etat_edge=NORMAL -> score=100.0 % (BON) tendance=2.41 %/min lat=79597 ms
+fog-service  | 2026-11-27T16:38:43 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:38:44 [FOG] INFO seq=29 vib=0 mm/s T=45 C I=9.77 A etat_edge=NORMAL -> score=100.0 % (BON) tendance=2.369 %/min lat=80680 ms
+fog-service  | 2026-11-27T16:38:45 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:38:46 [FOG] INFO seq=30 vib=0 mm/s T=45 C I=9.77 A etat_edge=NORMAL -> score=100.0 % (BON) tendance=2.331 %/min lat=81752 ms
+fog-service  | 2026-11-27T16:38:47 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:38:49 [FOG] INFO seq=31 vib=0 mm/s T=45 C I=9.77 A etat_edge=NORMAL -> score=100.0 % (BON) tendance=2.294 %/min lat=83004 ms
+fog-service  | 2026-11-27T16:38:49 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:38:51 [FOG] INFO seq=32 vib=0 mm/s T=45 C I=9.77 A etat_edge=NORMAL -> score=100.0 % (BON) tendance=2.259 %/min lat=84181 ms
+fog-service  | 2026-11-27T16:38:53 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:39:18 [FOG] INFO Statut de l'Edge : {'statut': 'hors_ligne'}
+fog-service  | 2026-11-27T16:40:45 [FOG] INFO Statut de l'Edge : {'statut': 'en_ligne', 'fw': '1.0.0-J2', 'ip': '10.10.0.2'}
+fog-service  | 2026-11-27T16:40:46 [FOG] INFO seq=33 vib=0 mm/s T=45 C I=9.77 A etat_edge=NORMAL -> score=100.0 % (BON) tendance=2.052 %/min lat=198245 ms
+fog-service  | 2026-11-27T16:40:47 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:40:47 [FOG] WARNING ALERTE EDGE seq=34 defaut=balourd_suspect etat=CRITIQUE latence capteur->LED=771 us -> score=29.0 % (CRITIQUE)
+fog-service  | 2026-11-27T16:40:49 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:40:49 [FOG] INFO seq=35 vib=101.68 mm/s T=45 C I=9.77 A etat_edge=CRITIQUE -> score=29.0 % (CRITIQUE) tendance=-0.274 %/min lat=200495 ms
+fog-service  | 2026-11-27T16:40:51 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:40:51 [FOG] INFO seq=36 vib=81.86 mm/s T=45 C I=9.77 A etat_edge=CRITIQUE -> score=29.0 % (CRITIQUE) tendance=-2.079 %/min lat=201640 ms
+fog-service  | 2026-11-27T16:40:53 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:40:53 [FOG] INFO seq=37 vib=22.9 mm/s T=45 C I=9.77 A etat_edge=CRITIQUE -> score=29.0 % (CRITIQUE) tendance=-3.515 %/min lat=202898 ms
+fog-service  | 2026-11-27T16:40:54 [FOG] WARNING ALERTE EDGE seq=38 defaut=retour_normal etat=NORMAL latence capteur->LED=0 us -> score=29.0 % (CRITIQUE)
+fog-service  | 2026-11-27T16:40:55 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 2 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:40:55 [FOG] WARNING ALERTE EDGE seq=39 defaut=balourd_suspect etat=CRITIQUE latence capteur->LED=771 us -> score=29.0 % (CRITIQUE)
+fog-service  | 2026-11-27T16:40:56 [FOG] INFO seq=40 vib=6 mm/s T=45 C I=9.77 A etat_edge=CRITIQUE -> score=29.0 % (CRITIQUE) tendance=-4.685 %/min lat=204815 ms
+fog-service  | 2026-11-27T16:40:57 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 2 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:40:58 [FOG] WARNING ALERTE EDGE seq=41 defaut=retour_normal etat=NORMAL latence capteur->LED=0 us -> score=29.0 % (CRITIQUE)
+fog-service  | 2026-11-27T16:40:59 [FOG] WARNING ALERTE EDGE seq=42 defaut=balourd_suspect etat=CRITIQUE latence capteur->LED=771 us -> score=29.0 % (CRITIQUE)
+fog-service  | 2026-11-27T16:40:59 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 2 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:40:59 [FOG] INFO seq=43 vib=6.25 mm/s T=45 C I=9.77 A etat_edge=CRITIQUE -> score=29.0 % (CRITIQUE) tendance=-5.653 %/min lat=206536 ms
+fog-service  | 2026-11-27T16:41:01 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:41:02 [FOG] INFO seq=44 vib=8.67 mm/s T=45 C I=9.77 A etat_edge=CRITIQUE -> score=29.0 % (CRITIQUE) tendance=-6.462 %/min lat=207933 ms
+fog-service  | 2026-11-27T16:41:02 [FOG] WARNING ALERTE EDGE seq=45 defaut=retour_normal etat=NORMAL latence capteur->LED=0 us -> score=29.0 % (CRITIQUE)
+fog-service  | 2026-11-27T16:41:03 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 2 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:41:04 [FOG] INFO seq=46 vib=1.76 mm/s T=45 C I=9.77 A etat_edge=NORMAL -> score=48.6 % (DEGRADE) tendance=-6.858 %/min lat=209373 ms
+fog-service  | 2026-11-27T16:41:05 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:41:06 [FOG] INFO seq=47 vib=0 mm/s T=45 C I=9.77 A etat_edge=NORMAL -> score=64.0 % (SURVEILLER) tendance=-6.948 %/min lat=210462 ms
+fog-service  | 2026-11-27T16:41:07 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:41:10 [FOG] INFO seq=48 vib=0 mm/s T=45 C I=9.77 A etat_edge=NORMAL -> score=74.8 % (SURVEILLER) tendance=-6.851 %/min lat=213206 ms
+fog-service  | 2026-11-27T16:41:11 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:41:35 [FOG] INFO Statut de l'Edge : {'statut': 'hors_ligne'}
+fog-service  | 2026-11-27T16:41:43 [FOG] INFO Statut de l'Edge : {'statut': 'en_ligne', 'fw': '1.0.0-J2', 'ip': '10.10.0.2'}
+fog-service  | 2026-11-27T16:41:43 [FOG] INFO seq=49 vib=0 mm/s T=45 C I=9.77 A etat_edge=NORMAL -> score=82.4 % (SURVEILLER) tendance=-6.547 %/min lat=245770 ms
+fog-service  | 2026-11-27T16:41:45 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:41:45 [FOG] INFO seq=50 vib=0 mm/s T=45 C I=9.77 A etat_edge=NORMAL -> score=87.6 % (BON) tendance=-6.193 %/min lat=246612 ms
+fog-service  | 2026-11-27T16:41:47 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:41:47 [FOG] INFO seq=51 vib=0 mm/s T=45 C I=9.77 A etat_edge=NORMAL -> score=91.4 % (BON) tendance=-6.285 %/min lat=247737 ms
+fog-service  | 2026-11-27T16:41:48 [FOG] WARNING ALERTE EDGE seq=52 defaut=surchauffe_palier etat=CRITIQUE latence capteur->LED=5967 us -> score=29.0 % (CRITIQUE)
+fog-service  | 2026-11-27T16:41:49 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 2 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:41:50 [FOG] INFO seq=53 vib=0 mm/s T=78.7 C I=9.77 A etat_edge=CRITIQUE -> score=29.0 % (CRITIQUE) tendance=-7.241 %/min lat=249449 ms
+fog-service  | 2026-11-27T16:41:51 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:41:52 [FOG] INFO seq=54 vib=0 mm/s T=78.7 C I=9.77 A etat_edge=CRITIQUE -> score=29.0 % (CRITIQUE) tendance=-8.051 %/min lat=250470 ms
+fog-service  | 2026-11-27T16:41:52 [FOG] WARNING ALERTE EDGE seq=55 defaut=retour_normal etat=NORMAL latence capteur->LED=0 us -> score=29.0 % (CRITIQUE)
+fog-service  | 2026-11-27T16:41:53 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 2 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:41:54 [FOG] INFO seq=56 vib=0 mm/s T=44.8 C I=9.77 A etat_edge=NORMAL -> score=50.3 % (DEGRADE) tendance=-8.45 %/min lat=251746 ms
+fog-service  | 2026-11-27T16:41:55 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:41:56 [FOG] INFO seq=57 vib=0 mm/s T=44.8 C I=9.77 A etat_edge=NORMAL -> score=65.2 % (SURVEILLER) tendance=-8.59 %/min lat=252674 ms
+fog-service  | 2026-11-27T16:41:57 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:41:58 [FOG] INFO seq=58 vib=0 mm/s T=41.9 C I=9.77 A etat_edge=NORMAL -> score=75.6 % (SURVEILLER) tendance=-8.566 %/min lat=253783 ms
+fog-service  | 2026-11-27T16:41:59 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:42:26 [FOG] INFO Statut de l'Edge : {'statut': 'hors_ligne'}
+fog-service  | 2026-11-27T16:45:13 [FOG] INFO Statut de l'Edge : {'statut': 'en_ligne', 'fw': '1.0.0-J2', 'ip': '10.10.0.2'}
+fog-service  | 2026-11-27T16:45:14 [FOG] INFO seq=0 vib=0 mm/s T=45.5 C I=9.77 A etat_edge=NORMAL -> score=83.0 % (SURVEILLER) tendance=-7.543 %/min lat=None ms
+fog-service  | 2026-11-27T16:45:14 [FOG] INFO seq=1 vib=0 mm/s T=45.5 C I=9.77 A etat_edge=NORMAL -> score=88.1 % (BON) tendance=-6.664 %/min lat=-385 ms
+fog-service  | 2026-11-27T16:45:15 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:45:16 [FOG] INFO seq=2 vib=0 mm/s T=45.5 C I=9.77 A etat_edge=NORMAL -> score=91.6 % (BON) tendance=-5.895 %/min lat=1201 ms
+fog-service  | 2026-11-27T16:45:17 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:45:19 [FOG] INFO seq=3 vib=0 mm/s T=45.5 C I=9.77 A etat_edge=NORMAL -> score=94.2 % (BON) tendance=-5.223 %/min lat=2232 ms
+fog-service  | 2026-11-27T16:45:19 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:45:21 [FOG] INFO seq=4 vib=0 mm/s T=45.5 C I=9.77 A etat_edge=NORMAL -> score=95.9 % (BON) tendance=-4.632 %/min lat=3415 ms
+fog-service  | 2026-11-27T16:45:21 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:45:23 [FOG] WARNING ALERTE EDGE seq=5 defaut=balourd_suspect etat=CRITIQUE latence capteur->LED=771 us -> score=29.0 % (CRITIQUE)
+fog-service  | 2026-11-27T16:45:25 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:45:25 [FOG] INFO seq=6 vib=1.64 mm/s T=45.5 C I=9.77 A etat_edge=NORMAL -> score=96.0 % (BON) tendance=-4.119 %/min lat=6796 ms
+fog-service  | 2026-11-27T16:45:27 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:45:27 [FOG] INFO seq=7 vib=13.87 mm/s T=45.5 C I=9.77 A etat_edge=CRITIQUE -> score=29.0 % (CRITIQUE) tendance=-4.566 %/min lat=8098 ms
+fog-service  | 2026-11-27T16:45:29 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:45:29 [FOG] WARNING ALERTE EDGE seq=8 defaut=retour_normal etat=NORMAL latence capteur->LED=0 us -> score=29.0 % (CRITIQUE)
+fog-service  | 2026-11-27T16:45:30 [FOG] INFO seq=9 vib=11.37 mm/s T=45.5 C I=9.77 A etat_edge=CRITIQUE -> score=29.0 % (CRITIQUE) tendance=-4.959 %/min lat=9633 ms
+fog-service  | 2026-11-27T16:45:30 [FOG] WARNING ALERTE EDGE seq=10 defaut=balourd_suspect etat=CRITIQUE latence capteur->LED=771 us -> score=29.0 % (CRITIQUE)
+fog-service  | 2026-11-27T16:45:31 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 3 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:45:32 [FOG] INFO seq=11 vib=8.66 mm/s T=45.5 C I=9.77 A etat_edge=CRITIQUE -> score=29.0 % (CRITIQUE) tendance=-5.307 %/min lat=10920 ms
+fog-service  | 2026-11-27T16:45:33 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:45:59 [FOG] INFO Statut de l'Edge : {'statut': 'hors_ligne'}
+fog-service  | 2026-11-27T16:46:01 [FOG] INFO Statut de l'Edge : {'statut': 'en_ligne', 'fw': '1.0.0-J2', 'ip': '10.10.0.2'}
+fog-service  | 2026-11-27T16:46:02 [FOG] WARNING ALERTE EDGE seq=0 defaut=balourd_suspect etat=CRITIQUE latence capteur->LED=7516 us -> score=29.0 % (CRITIQUE)
+fog-service  | 2026-11-27T16:46:02 [FOG] INFO seq=1 vib=9.46 mm/s T=48.3 C I=9.77 A etat_edge=CRITIQUE -> score=29.0 % (CRITIQUE) tendance=-5.555 %/min lat=None ms
+fog-service  | 2026-11-27T16:46:02 [FOG] INFO seq=2 vib=9.46 mm/s T=48.3 C I=9.77 A etat_edge=CRITIQUE -> score=29.0 % (CRITIQUE) tendance=-5.766 %/min lat=None ms
+fog-service  | 2026-11-27T16:46:03 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 3 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:46:04 [FOG] INFO seq=3 vib=9.46 mm/s T=46.9 C I=9.77 A etat_edge=CRITIQUE -> score=29.0 % (CRITIQUE) tendance=-5.949 %/min lat=None ms
+fog-service  | 2026-11-27T16:46:05 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:46:06 [FOG] INFO seq=4 vib=9.46 mm/s T=46.9 C I=9.77 A etat_edge=CRITIQUE -> score=29.0 % (CRITIQUE) tendance=-6.109 %/min lat=None ms
+fog-service  | 2026-11-27T16:46:07 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:46:18 [FOG] INFO Statut de l'Edge : {'statut': 'hors_ligne'}
+fog-service  | 2026-11-27T16:46:18 [FOG] INFO Statut de l'Edge : {'statut': 'en_ligne', 'fw': '1.0.0-J2', 'ip': '10.10.0.2'}
+fog-service  | 2026-11-27T16:46:19 [FOG] WARNING ALERTE EDGE seq=0 defaut=balourd_suspect etat=CRITIQUE latence capteur->LED=7470 us -> score=29.0 % (CRITIQUE)
+fog-service  | 2026-11-27T16:46:19 [FOG] INFO seq=1 vib=9.46 mm/s T=55.4 C I=9.77 A etat_edge=CRITIQUE -> score=29.0 % (CRITIQUE) tendance=-6.243 %/min lat=None ms
+fog-service  | 2026-11-27T16:46:20 [FOG] INFO seq=2 vib=9.46 mm/s T=55.4 C I=9.77 A etat_edge=CRITIQUE -> score=29.0 % (CRITIQUE) tendance=-6.362 %/min lat=None ms
+fog-service  | 2026-11-27T16:46:21 [FOG] INFO seq=3 vib=9.46 mm/s T=55.4 C I=9.77 A etat_edge=CRITIQUE -> score=29.0 % (CRITIQUE) tendance=-6.469 %/min lat=None ms
+fog-service  | 2026-11-27T16:46:23 [FOG] INFO seq=4 vib=9.46 mm/s T=55.4 C I=9.77 A etat_edge=CRITIQUE -> score=29.0 % (CRITIQUE) tendance=-6.565 %/min lat=-542 ms
+fog-service  | 2026-11-27T16:46:25 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:46:25 [FOG] INFO seq=5 vib=9.46 mm/s T=42.6 C I=9.77 A etat_edge=CRITIQUE -> score=29.0 % (CRITIQUE) tendance=-6.652 %/min lat=195 ms
+fog-service  | 2026-11-27T16:46:29 [FOG] INFO seq=6 vib=9.46 mm/s T=42.6 C I=9.77 A etat_edge=CRITIQUE -> score=29.0 % (CRITIQUE) tendance=-6.728 %/min lat=2841 ms
+fog-service  | 2026-11-27T16:46:29 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 2 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:46:31 [FOG] INFO seq=7 vib=9.46 mm/s T=45.5 C I=9.77 A etat_edge=CRITIQUE -> score=29.0 % (CRITIQUE) tendance=-6.796 %/min lat=4318 ms
+fog-service  | 2026-11-27T16:46:33 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:46:55 [FOG] INFO Statut de l'Edge : {'statut': 'hors_ligne'}
+fog-service  | 2026-11-27T16:46:56 [FOG] INFO Statut de l'Edge : {'statut': 'en_ligne', 'fw': '1.0.0-J2', 'ip': '10.10.0.2'}
+fog-service  | 2026-11-27T16:46:56 [FOG] INFO seq=0 vib=0 mm/s T=45 C I=0 A etat_edge=NORMAL -> score=50.3 % (ARRET) tendance=-6.663 %/min lat=None ms
+fog-service  | 2026-11-27T16:46:57 [FOG] INFO seq=1 vib=0 mm/s T=45 C I=0 A etat_edge=NORMAL -> score=65.2 % (ARRET) tendance=-6.378 %/min lat=None ms
+fog-service  | 2026-11-27T16:46:59 [FOG] INFO seq=2 vib=0 mm/s T=45 C I=0 A etat_edge=NORMAL -> score=75.6 % (ARRET) tendance=-6.025 %/min lat=-137 ms
+fog-service  | 2026-11-27T16:47:01 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:47:03 [FOG] INFO seq=3 vib=0 mm/s T=45 C I=0 A etat_edge=NORMAL -> score=83.0 % (ARRET) tendance=-5.631 %/min lat=2162 ms
+fog-service  | 2026-11-27T16:47:03 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:47:05 [FOG] INFO seq=4 vib=0 mm/s T=45 C I=0 A etat_edge=NORMAL -> score=88.1 % (ARRET) tendance=-5.215 %/min lat=3304 ms
+fog-service  | 2026-11-27T16:47:05 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:47:07 [FOG] INFO seq=5 vib=0 mm/s T=45 C I=0 A etat_edge=NORMAL -> score=91.6 % (ARRET) tendance=-4.79 %/min lat=4219 ms
+fog-service  | 2026-11-27T16:47:07 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:47:09 [FOG] INFO seq=6 vib=0 mm/s T=58.2 C I=0 A etat_edge=NORMAL -> score=67.2 % (ARRET) tendance=-4.545 %/min lat=5194 ms
+fog-service  | 2026-11-27T16:47:09 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:47:11 [FOG] INFO seq=7 vib=0 mm/s T=58.2 C I=0 A etat_edge=NORMAL -> score=67.2 % (ARRET) tendance=-4.3 %/min lat=6331 ms
+fog-service  | 2026-11-27T16:47:11 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:47:13 [FOG] INFO seq=8 vib=0 mm/s T=65.3 C I=0 A etat_edge=AVERTISSEMENT -> score=38.8 % (ARRET) tendance=-4.24 %/min lat=7414 ms
+fog-service  | 2026-11-27T16:47:13 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:47:15 [FOG] INFO seq=9 vib=0 mm/s T=65.3 C I=0 A etat_edge=AVERTISSEMENT -> score=38.8 % (ARRET) tendance=-4.166 %/min lat=8434 ms
+fog-service  | 2026-11-27T16:47:15 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:47:17 [FOG] INFO seq=10 vib=0 mm/s T=66 C I=0 A etat_edge=AVERTISSEMENT -> score=36.0 % (ARRET) tendance=-4.096 %/min lat=9548 ms
+fog-service  | 2026-11-27T16:47:17 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:47:19 [FOG] INFO seq=11 vib=0 mm/s T=66 C I=0 A etat_edge=AVERTISSEMENT -> score=36.0 % (ARRET) tendance=-4.009 %/min lat=10341 ms
+fog-service  | 2026-11-27T16:47:19 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:47:22 [FOG] INFO seq=12 vib=0 mm/s T=66 C I=0 A etat_edge=AVERTISSEMENT -> score=36.0 % (ARRET) tendance=-3.903 %/min lat=12234 ms
+fog-service  | 2026-11-27T16:47:23 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:47:24 [FOG] INFO seq=13 vib=0 mm/s T=66 C I=0 A etat_edge=AVERTISSEMENT -> score=36.0 % (ARRET) tendance=-3.777 %/min lat=13544 ms
+fog-service  | 2026-11-27T16:47:25 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:47:26 [FOG] INFO seq=14 vib=0 mm/s T=66 C I=0 A etat_edge=AVERTISSEMENT -> score=36.0 % (ARRET) tendance=-3.628 %/min lat=14418 ms
+fog-service  | 2026-11-27T16:47:27 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:47:28 [FOG] INFO seq=15 vib=0 mm/s T=66 C I=0 A etat_edge=AVERTISSEMENT -> score=36.0 % (ARRET) tendance=-3.451 %/min lat=15296 ms
+fog-service  | 2026-11-27T16:47:29 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:47:30 [FOG] INFO seq=16 vib=0 mm/s T=66 C I=0 A etat_edge=AVERTISSEMENT -> score=36.0 % (ARRET) tendance=-3.241 %/min lat=16412 ms
+fog-service  | 2026-11-27T16:47:33 [FOG] INFO HTTP POST http://host.docker.internal:8000/api/mesures : 1 mesure(s) transmise(s) au Cloud
+fog-service  | 2026-11-27T16:47:56 [FOG] INFO Statut de l'Edge : {'statut': 'hors_ligne'}

@@ -1,0 +1,16 @@
+Projet : Maintenance prédictive d'une pompe industrielle (AIoT Edge-Fog-Cloud)
+Équipe XX - M2 I2A - UMBB 2026-2027 - Jalon 2
+
+Lien public Wokwi (nœud Edge ESP32) :
+https://wokwi.com/projects/481856460956575745
+
+Dépôt GitHub :
+https://github.com/ikramhh/SEI2027-Equipe03-PumpGuard
+
+Vérifications avant de partager le lien :
+- le projet est enregistré en mode public et s'ouvre dans une fenêtre de navigation privée ;
+- sketch.ino ne contient aucun mot de passe (Wi-Fi "Wokwi-GUEST" ouvert, broker public sans identifiants) ;
+- les topics commencent par m2i2a/equipe03/ (numéro d'équipe réel) ;
+- les fichiers sketch.ino, diagram.json et libraries.txt de ce dossier sont identiques à ceux du projet Wokwi.
+
+Bibliothèques Wokwi : PubSubClient, ArduinoJson (v7), DHT sensor library for ESPx.
