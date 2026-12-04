@@ -1,0 +1,54 @@
+# =============================================================================
+# 02_Code_Source/fog/docker-compose.yml  -  couche Fog (Jalon 2)
+# 3 conteneurs : broker Mosquitto, Node-RED, service Python (score + tampon)
+# Pré-requis : cp .env.example .env  (éditer)  puis  ./init_mosquitto.sh
+# Lancement  : docker compose up -d --build
+# =============================================================================
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: fog-mosquitto
+    restart: unless-stopped
+    ports:
+      - "1883:1883"                       # MQTT (authentifié) accessible depuis le PC hôte
+    volumes:
+      - ./mosquitto/config:/mosquitto/config
+      - mosquitto_data:/mosquitto/data
+      - mosquitto_log:/mosquitto/log
+
+  nodered:
+    image: nodered/node-red:4.0
+    container_name: fog-nodered
+    restart: unless-stopped
+    depends_on:
+      - mosquitto
+    ports:
+      - "1880:1880"                       # éditeur Node-RED : http://localhost:1880
+    environment:
+      - TZ=Africa/Algiers
+    volumes:
+      - nodered_data:/data
+
+  fog-service:
+    build: ./service
+    container_name: fog-service
+    restart: unless-stopped
+    depends_on:
+      - mosquitto
+    env_file:
+      - .env
+    environment:
+      - MQTT_HOST=mosquitto
+      - MQTT_PORT=1883
+      - DB_PATH=/data/fog_buffer.db
+      - TZ=Africa/Algiers
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # accès à l'API Cloud lancée sur l'hôte
+    volumes:
+      - fog_data:/data                    # base tampon SQLite persistante
+
+volumes:
+  mosquitto_data:
+  mosquitto_log:
+  nodered_data:
+  fog_data:
