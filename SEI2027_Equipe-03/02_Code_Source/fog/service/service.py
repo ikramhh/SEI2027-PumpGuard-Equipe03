@@ -22,6 +22,7 @@ import threading
 import time
 from collections import deque
 
+import joblib
 import paho.mqtt.client as mqtt
 import requests
 
@@ -202,6 +203,21 @@ class CalculateurSante:
 
 calculateur = CalculateurSante()
 
+# Modele Fog (foret aleatoire, produit par ia/train.py)
+MODELE = joblib.load(os.getenv("MODEL_PATH", os.path.join(os.path.dirname(os.path.abspath(__file__)), "model_fog.joblib")))
+
+
+def inferer(m: dict) -> dict:
+    x = [m.get(k) for k in MODELE["features"]]
+    if any(v is None for v in x) or m["courant_a"] <= I_ARRET_A:
+        return {}
+    t0 = time.perf_counter()
+    p = MODELE["modele"].predict_proba([x])[0]
+    ms = (time.perf_counter() - t0) * 1000
+    i = int(p.argmax())
+    return {"fog_classe": MODELE["classes"][int(MODELE["modele"].classes_[i])], "fog_conf": round(float(p[i]), 3),
+            "fog_inf_ms": round(ms, 2), "modele_version": MODELE["version"]}
+
 
 # -----------------------------------------------------------------------------
 # MQTT : réception des messages de l'Edge
@@ -240,6 +256,9 @@ def on_message(client, userdata, msg):
     est_telemetrie = type_msg == "telemetrie"
     sante = calculateur.calculer(data, mise_a_jour=est_telemetrie)
 
+    ia = inferer(data) if est_telemetrie else {}
+    data.update(ia)                              # conserve en base et transmis au Cloud
+
     ts_edge = data.get("ts")
     lat = recu - ts_edge if (data.get("ts_src") == "ntp" and isinstance(ts_edge, int)) else None
     uid = f"{data.get('device', DEVICE_ID)}-{ts_edge}-{data.get('uptime_ms', 0)}-{data.get('seq', 0)}-{type_msg}"
@@ -263,10 +282,13 @@ def on_message(client, userdata, msg):
         "seq_edge": data.get("seq"),
         "type": type_msg,
         **sante,
+        **ia,
         "lat_edge_fog_ms": lat,
     }
     client.publish(TOPIC_SANTE, json.dumps(resultat), qos=0, retain=True)
 
+    if ia:
+        log.info("IA : edge=%s fog=%s (conf %s, %s ms)", data.get("ml_classe"), ia["fog_classe"], ia["fog_conf"], ia["fog_inf_ms"])
     if est_telemetrie:
         log.info("seq=%s vib=%s mm/s T=%s C I=%s A etat_edge=%s -> score=%s %% (%s) tendance=%s %%/min lat=%s ms",
                  data.get("seq"), data.get("vib_vrms_mms"), data.get("temp_c"), data.get("courant_a"),
