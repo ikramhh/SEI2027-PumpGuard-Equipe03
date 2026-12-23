@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # =============================================================================
 #  Projet  : Maintenance prédictive d'une pompe industrielle (AIoT Edge-Fog-Cloud)
-#  Fichier : 02_Code_Source/fog/service/service.py               Jalon 2
+#  Fichier : 02_Code_Source/fog/service/service.py               Jalon 3
 #  Rôle    : service Python du Fog
 #    1. s'abonne (broker Mosquitto local, authentifié) aux topics de l'Edge ;
 #    2. calcule un score de santé 0-100 % par fusion des 3 capteurs ;
@@ -10,10 +10,14 @@
 #       en cas de coupure, les mesures restent en tampon et sont renvoyées) ;
 #    5. publie le score sur m2i2a/<equipe>/fog/<device>/sante ;
 #    6. flux descendant : récupère les seuils sur le Cloud et les publie
-#       (message retenu) sur m2i2a/<equipe>/fog/<device>/config pour l'Edge.
+#       (message retenu) sur m2i2a/<equipe>/fog/<device>/config pour l'Edge ;
+#    7. Jalon 3 : diagnostic IA sur le Fog (forêt aléatoire, modeles/rf_fog.joblib)
+#       pour chaque télémétrie, et mise à jour du modèle depuis le Cloud
+#       (flux descendant des modèles : GET /api/modeles/meta puis /fichier/fog).
 # =============================================================================
 import json
 import logging
+import math
 import os
 import signal
 import sqlite3
@@ -23,6 +27,7 @@ import time
 from collections import deque
 
 import joblib
+import numpy as np
 import paho.mqtt.client as mqtt
 import requests
 
@@ -41,6 +46,9 @@ DB_PATH = os.getenv("DB_PATH", "/data/fog_buffer.db")
 SYNC_PERIODE_S = float(os.getenv("SYNC_PERIODE_S", "2"))
 CONFIG_PERIODE_S = float(os.getenv("CONFIG_PERIODE_S", "30"))
 RETENTION_H = float(os.getenv("RETENTION_H", "24"))
+MODELES_IMAGE = os.getenv("MODELES_IMAGE", os.path.join(os.path.dirname(os.path.abspath(__file__)), "modeles"))
+MODELES_DATA = os.getenv("MODELES_DATA", os.path.join(os.path.dirname(DB_PATH) or ".", "modeles"))
+MODELE_PERIODE_S = float(os.getenv("MODELE_PERIODE_S", "300"))
 
 TOPIC_EDGE = f"m2i2a/{TEAM_ID}/edge/{DEVICE_ID}/#"          # télémétrie + /alerte + /statut
 TOPIC_SANTE = f"m2i2a/{TEAM_ID}/fog/{DEVICE_ID}/sante"
@@ -58,6 +66,10 @@ BORNES = {                       # (valeur "bonne" -> sous-score 1, valeur "mauv
 MARGE_PIRE = 0.40                # plafond : score <= pire sous-score + 40 points
 BETA_LISSAGE = 0.30              # lissage exponentiel du score
 PLAFOND_CRITIQUE_EDGE = 29.0     # si l'Edge déclare CRITIQUE, le score ne dépasse pas 29
+
+# Normalisation des entrées des modèles IA (identique au firmware et au jeu de données)
+K_G_VERS_MMS = 9.80665 * 1000.0 / (2.0 * math.pi * 24.75)
+VIB_MAX_MMS, TEMP_MIN_C, TEMP_MAX_C, I_PLEINE_ECH_A = 11.2, 20.0, 80.0, 20.0
 
 logging.basicConfig(
     level=logging.INFO,
@@ -86,6 +98,7 @@ CREATE TABLE IF NOT EXISTS mesures (
     etat_sante    TEXT,
     tendance_pct_min REAL,
     payload       TEXT NOT NULL,             -- JSON complet reçu de l'Edge
+    ia_fog        TEXT,                      -- diagnostic de la forêt aléatoire (JSON)
     synced        INTEGER NOT NULL DEFAULT 0,
     tentatives    INTEGER NOT NULL DEFAULT 0,
     synced_ms     INTEGER
@@ -103,6 +116,10 @@ def ouvrir_db() -> sqlite3.Connection:
     cx.execute("PRAGMA journal_mode=WAL;")      # lectures et écritures concurrentes
     cx.execute("PRAGMA synchronous=NORMAL;")
     cx.executescript(SCHEMA)
+    try:                                         # base créée au Jalon 2 : ajout de la colonne IA
+        cx.execute("ALTER TABLE mesures ADD COLUMN ia_fog TEXT")
+    except sqlite3.OperationalError:
+        pass
     return cx
 
 
@@ -203,20 +220,72 @@ class CalculateurSante:
 
 calculateur = CalculateurSante()
 
-# Modele Fog (foret aleatoire, produit par ia/train.py)
-MODELE = joblib.load(os.getenv("MODEL_PATH", os.path.join(os.path.dirname(os.path.abspath(__file__)), "model_fog.joblib")))
+
+# -----------------------------------------------------------------------------
+# Diagnostic IA sur le Fog (Jalon 3) : forêt aléatoire entraînée sur le Cloud
+# -----------------------------------------------------------------------------
+def vecteur_entrees(m: dict):
+    """Entrées normalisées [f_vib_x, f_vib_y, f_vib_z, f_temp, f_courant] ;
+    None si la télémétrie ne contient pas les RMS par axe (firmware Jalon 2)."""
+    try:
+        rx, ry, rz = float(m["rms_x_g"]), float(m["rms_y_g"]), float(m["rms_z_g"])
+        t, i = float(m["temp_c"]), float(m["courant_a"])
+    except (KeyError, TypeError, ValueError):
+        return None
+    b = lambda v: min(max(v, 0.0), 1.0)
+    return [b(rx * K_G_VERS_MMS / VIB_MAX_MMS), b(ry * K_G_VERS_MMS / VIB_MAX_MMS),
+            b(rz * K_G_VERS_MMS / VIB_MAX_MMS), b((t - TEMP_MIN_C) / (TEMP_MAX_C - TEMP_MIN_C)),
+            b(i / I_PLEINE_ECH_A)]
 
 
-def inferer(m: dict) -> dict:
-    x = [m.get(k) for k in MODELE["features"]]
-    if any(v is None for v in x) or m["courant_a"] <= I_ARRET_A:
-        return {}
-    t0 = time.perf_counter()
-    p = MODELE["modele"].predict_proba([x])[0]
-    ms = (time.perf_counter() - t0) * 1000
-    i = int(p.argmax())
-    return {"fog_classe": MODELE["classes"][int(MODELE["modele"].classes_[i])], "fog_conf": round(float(p[i]), 3),
-            "fog_inf_ms": round(ms, 2), "modele_version": MODELE["version"]}
+class ModeleFog:
+    """Charge le modèle le plus récent : /data/modeles (téléchargé du Cloud) sinon
+    celui livré dans l'image Docker (modeles/)."""
+
+    def __init__(self):
+        self.verrou = threading.Lock()
+        self.modele, self.meta = None, {}
+        self.charger()
+
+    def charger(self):
+        for dossier in (MODELES_DATA, MODELES_IMAGE):
+            chemin = os.path.join(dossier, "rf_fog.joblib")
+            if os.path.exists(chemin):
+                try:
+                    modele = joblib.load(chemin)
+                    with open(os.path.join(dossier, "modeles.json"), encoding="utf-8") as fh:
+                        meta = json.load(fh)
+                except Exception as exc:            # fichier corrompu : on essaie le suivant
+                    log.error("Modèle IA illisible dans %s : %s", dossier, exc)
+                    continue
+                with self.verrou:
+                    self.modele, self.meta = modele, meta
+                log.info("Modèle IA du Fog chargé : %s (version %s)", chemin, meta.get("version"))
+                return True
+        log.warning("Aucun modèle IA trouvé : diagnostic du Fog désactivé")
+        return False
+
+    @property
+    def version(self):
+        return self.meta.get("version")
+
+    def predire(self, m: dict):
+        x = vecteur_entrees(m)
+        if x is None or (m.get("courant_a") or 0) < I_ARRET_A:
+            return None
+        with self.verrou:
+            if self.modele is None:
+                return None
+            t0 = time.perf_counter()
+            proba = self.modele.predict_proba(np.array([x], dtype=np.float32))[0]
+            duree_us = (time.perf_counter() - t0) * 1e6
+            classes = self.meta.get("classes", [])
+        k = int(np.argmax(proba))
+        return {"classe": classes[k] if k < len(classes) else str(k), "confiance": round(float(proba[k]), 3),
+                "inference_us": round(duree_us), "version": self.version}
+
+
+modele_fog = None
 
 
 # -----------------------------------------------------------------------------
@@ -255,9 +324,7 @@ def on_message(client, userdata, msg):
     type_msg = data.get("type", "alerte" if msg.topic.endswith("/alerte") else "telemetrie")
     est_telemetrie = type_msg == "telemetrie"
     sante = calculateur.calculer(data, mise_a_jour=est_telemetrie)
-
-    ia = inferer(data) if est_telemetrie else {}
-    data.update(ia)                              # conserve en base et transmis au Cloud
+    ia_fog = modele_fog.predire(data) if (est_telemetrie and modele_fog) else None
 
     ts_edge = data.get("ts")
     lat = recu - ts_edge if (data.get("ts_src") == "ntp" and isinstance(ts_edge, int)) else None
@@ -268,11 +335,12 @@ def on_message(client, userdata, msg):
     db_mqtt.execute(
         """INSERT OR IGNORE INTO mesures
            (uid, device, type, ts_edge, recu_fog_ms, lat_edge_fog_ms, score_brut, score_sante,
-            etat_sante, tendance_pct_min, payload)
-           VALUES (?,?,?,?,?,?,?,?,?,?,?)""",
+            etat_sante, tendance_pct_min, payload, ia_fog)
+           VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
         (uid, data.get("device", DEVICE_ID), type_msg, ts_edge, recu, lat,
          sante["score_brut"], sante["score_sante"], sante["etat_sante"],
-         sante["tendance_pct_min"], json.dumps(data, ensure_ascii=False)),
+         sante["tendance_pct_min"], json.dumps(data, ensure_ascii=False),
+         None if ia_fog is None else json.dumps(ia_fog)),
     )
     db_mqtt.commit()
 
@@ -282,18 +350,19 @@ def on_message(client, userdata, msg):
         "seq_edge": data.get("seq"),
         "type": type_msg,
         **sante,
-        **ia,
         "lat_edge_fog_ms": lat,
+        "ia_edge": data.get("ia_classe"),
+        "ia_fog": ia_fog,
     }
     client.publish(TOPIC_SANTE, json.dumps(resultat), qos=0, retain=True)
 
-    if ia:
-        log.info("IA : edge=%s fog=%s (conf %s, %s ms)", data.get("ml_classe"), ia["fog_classe"], ia["fog_conf"], ia["fog_inf_ms"])
     if est_telemetrie:
-        log.info("seq=%s vib=%s mm/s T=%s C I=%s A etat_edge=%s -> score=%s %% (%s) tendance=%s %%/min lat=%s ms",
+        log.info("seq=%s vib=%s mm/s T=%s C I=%s A etat_edge=%s -> score=%s %% (%s) tendance=%s %%/min lat=%s ms"
+                 " | IA Edge=%s (%s) IA Fog=%s",
                  data.get("seq"), data.get("vib_vrms_mms"), data.get("temp_c"), data.get("courant_a"),
                  data.get("etat_txt"), sante["score_sante"], sante["etat_sante"],
-                 sante["tendance_pct_min"], lat)
+                 sante["tendance_pct_min"], lat, data.get("ia_classe"), data.get("ia_conf"),
+                 None if ia_fog is None else f"{ia_fog['classe']} ({ia_fog['confiance']}, {ia_fog['inference_us']} us)")
     else:
         log.warning("ALERTE EDGE seq=%s defaut=%s etat=%s latence capteur->LED=%s us -> score=%s %% (%s)",
                     data.get("seq"), data.get("defaut"), data.get("etat_txt"),
@@ -319,11 +388,11 @@ def boucle_synchro():
     while not arret.is_set():
         lignes = db.execute(
             """SELECT id, uid, device, type, ts_edge, recu_fog_ms, lat_edge_fog_ms, score_brut,
-                      score_sante, etat_sante, tendance_pct_min, payload
+                      score_sante, etat_sante, tendance_pct_min, payload, ia_fog
                FROM mesures WHERE synced = 0 ORDER BY id LIMIT 50"""
         ).fetchall()
         envoyes = 0
-        for (id_, uid, device, type_msg, ts_edge, recu, lat, brut, score, etat, tend, payload) in lignes:
+        for (id_, uid, device, type_msg, ts_edge, recu, lat, brut, score, etat, tend, payload, ia) in lignes:
             corps = {
                 "fog_uid": uid,
                 "device": device,
@@ -336,6 +405,7 @@ def boucle_synchro():
                 "etat_sante": etat,
                 "tendance_pct_min": tend,
                 "mesure": json.loads(payload),
+                "ia_fog": None if ia is None else json.loads(ia),
             }
             try:
                 r = session.post(f"{CLOUD_URL}/api/mesures", json=corps, headers=entetes_http(), timeout=5)
@@ -396,6 +466,36 @@ def boucle_config(client: mqtt.Client):
 
 
 # -----------------------------------------------------------------------------
+# Flux descendant des modèles (Jalon 3) : Cloud -> Fog
+# -----------------------------------------------------------------------------
+def boucle_modele():
+    session = requests.Session()
+    while not arret.wait(10 if modele_fog.version is None else MODELE_PERIODE_S):
+        try:
+            r = session.get(f"{CLOUD_URL}/api/modeles/meta", headers=entetes_http(), timeout=5)
+            if r.status_code != 200:
+                continue
+            meta = r.json()
+            if meta.get("version") == modele_fog.version:
+                continue
+            f = session.get(f"{CLOUD_URL}/api/modeles/fichier/fog", headers=entetes_http(), timeout=30)
+            if f.status_code != 200:
+                log.warning("Téléchargement du modèle refusé : HTTP %s", f.status_code)
+                continue
+            os.makedirs(MODELES_DATA, exist_ok=True)
+            temporaire = os.path.join(MODELES_DATA, "rf_fog.joblib.tmp")
+            with open(temporaire, "wb") as fh:
+                fh.write(f.content)
+            os.replace(temporaire, os.path.join(MODELES_DATA, "rf_fog.joblib"))
+            with open(os.path.join(MODELES_DATA, "modeles.json"), "w", encoding="utf-8") as fh:
+                json.dump(meta, fh, ensure_ascii=False, indent=2)
+            log.info("Nouveau modèle reçu du Cloud : version %s (%d o)", meta.get("version"), len(f.content))
+            modele_fog.charger()
+        except (requests.RequestException, ValueError, OSError) as exc:
+            log.debug("Mise à jour du modèle impossible : %s", exc)
+
+
+# -----------------------------------------------------------------------------
 # Programme principal
 # -----------------------------------------------------------------------------
 def main():
@@ -404,6 +504,8 @@ def main():
         log.error("MQTT_FOG_PASSWORD vide : renseigner le fichier .env")
         sys.exit(1)
     ouvrir_db().close()
+    global modele_fog
+    modele_fog = ModeleFog()
 
     client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=f"fog-service-{TEAM_ID}-{DEVICE_ID}")
     client.username_pw_set(MQTT_USER, MQTT_PASSWORD)
@@ -414,6 +516,7 @@ def main():
 
     threading.Thread(target=boucle_synchro, name="synchro-cloud", daemon=True).start()
     threading.Thread(target=boucle_config, args=(client,), name="config-cloud", daemon=True).start()
+    threading.Thread(target=boucle_modele, name="modele-cloud", daemon=True).start()
 
     def stop(*_):
         log.info("Arrêt demandé")

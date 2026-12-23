@@ -5,6 +5,8 @@
 #  directement sur le Mosquitto local authentifié (compte "edge").
 #  Sert aux tests de sécurité (ACL), de coupure et d'injection d'anomalies.
 #  Il COMPLÈTE le nœud Wokwi, il ne le remplace pas.
+#  Jalon 3 : publie aussi les RMS par axe (rms_x_g, rms_y_g, rms_z_g), entrées
+#  des modèles IA du Fog et du Cloud (l'émulateur n'exécute pas le TinyML).
 #
 #  Usage :
 #    pip install paho-mqtt
@@ -69,21 +71,28 @@ def main():
             t = time.time() - debut
             vrms, temp, courant, axe = generer(a.mode, t)
             rms_g = vrms / K_G_VERS_MMS
+            if a.mode == "cavitation":                       # large bande : 3 axes excités
+                rx, ry, rz = rms_g * 0.6, rms_g * 0.55, rms_g * 0.58
+            else:                                            # axe dominant + axes secondaires
+                part = {k: (0.92 if k == axe else 0.28) for k in "xyz"}
+                rx, ry, rz = rms_g * part["x"], rms_g * part["y"], rms_g * part["z"]
             etat = 2 if (vrms >= 4.5 or temp >= 75 or courant >= 17) else \
                 1 if (vrms >= 2.8 or temp >= 65 or courant >= 14 or 0.5 < courant < 3) else 0
             msg = {
                 "ts": int(time.time() * 1000), "ts_src": "ntp", "uptime_ms": int(t * 1000), "seq": seq,
-                "equipe": a.team, "device": a.device, "fw": "emulateur-1.0", "type": "telemetrie",
+                "equipe": a.team, "device": a.device, "fw": "emulateur-1.1", "type": "telemetrie",
                 "vib_rms_g": round(rms_g, 4), "vib_pic_g": round(rms_g * 1.45, 4), "vib_crete": 1.45,
                 "vib_vrms_mms": round(vrms, 2), "vib_inst_mms": round(vrms, 2),
                 "ax_g": round(rms_g if axe == "x" else 0.0, 3), "ay_g": round(rms_g if axe == "y" else 0.0, 3),
                 "az_g": round(1.0 + (rms_g if axe == "z" else 0.0), 3),
+                "rms_x_g": round(rx, 4), "rms_y_g": round(ry, 4), "rms_z_g": round(rz, 4),
                 "temp_c": round(temp, 1), "hum_pct": 40.0, "courant_a": round(courant, 2),
                 "n_vib": round(min(vrms / 11.2, 1), 3), "n_temp": round(min(max((temp - 20) / 60, 0), 1), 3),
                 "n_courant": round(min(courant / 20, 1), 3),
                 "etat": etat, "etat_txt": ["NORMAL", "AVERTISSEMENT", "CRITIQUE"][etat],
                 "defaut": a.mode if etat else "aucun", "lat_alerte_us": 0, "pertes": 0,
                 "err_i2c": 0, "heap": 0, "v_seuils": 1,
+                "ia_classe": None, "ia_conf": None, "ia_us": 0, "ia_v": None,
             }
             info = c.publish(topic, json.dumps(msg), qos=0)
             print(f"-> {topic} seq={seq} vib={msg['vib_vrms_mms']} mm/s T={msg['temp_c']} C "
