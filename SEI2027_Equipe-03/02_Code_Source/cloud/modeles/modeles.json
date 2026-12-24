@@ -1,0 +1,30 @@
+{
+  "version": "j3-1",
+  "caracteristiques": [
+    "f_vib_x",
+    "f_vib_y",
+    "f_vib_z",
+    "f_temp",
+    "f_courant"
+  ],
+  "classes": [
+    "normal",
+    "balourd",
+    "desalignement",
+    "cavitation",
+    "surchauffe"
+  ],
+  "genere_le": "2026-12-19 11:41:27",
+  "fichiers": {
+    "fog": "rf_fog.joblib",
+    "cloud": "hgb_cloud.joblib"
+  },
+  "exactitude_test": {
+    "R0 Règles Jalon 2": 0.9267,
+    "M1 Arbre de décision (prof. 4)": 0.9956,
+    "M2 MLP 5-16-8-5 float32": 0.9889,
+    "M2q MLP 5-16-8-5 int8 (TinyML)": 0.9889,
+    "M3 Forêt aléatoire (100 arbres)": 1.0,
+    "M4 Gradient boosting (200 itérations)": 1.0
+  }
+}

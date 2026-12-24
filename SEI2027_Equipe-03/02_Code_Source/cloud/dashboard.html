@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<!-- =============================================================================
+  Fichier : 02_Code_Source/cloud/dashboard.html                    Jalon 3 (tâche 5.2)
+  Rôle    : tableau de bord servi par l'API Cloud sur http://localhost:8000/dashboard
+            Lit GET /api/mesures/dernieres toutes les 3 s et affiche le score de
+            santé, les 3 capteurs et les diagnostics IA des 3 couches.
+============================================================================== -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PumpGuard AI – Tableau de bord pompe01</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root { --fond:#f4f6fa; --carte:#fff; --texte:#1c2433; --gris:#6b7486; --bleu:#1f3864;
+          --vert:#2e7d32; --jaune:#c79100; --orange:#e65100; --rouge:#c62828; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--fond); color:var(--texte); }
+  header { background:var(--bleu); color:#fff; padding:14px 24px; display:flex; justify-content:space-between; align-items:center; }
+  header h1 { margin:0; font-size:19px; font-weight:600; }
+  header span { font-size:13px; opacity:.85; }
+  main { padding:18px 24px; display:grid; gap:16px; }
+  .cartes { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; }
+  .carte { background:var(--carte); border-radius:10px; padding:14px 16px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .carte .titre { font-size:12px; color:var(--gris); text-transform:uppercase; letter-spacing:.04em; }
+  .carte .valeur { font-size:26px; font-weight:650; margin-top:6px; font-variant-numeric:tabular-nums; }
+  .carte .sous { font-size:12px; color:var(--gris); margin-top:2px; }
+  .BON { color:var(--vert); } .SURVEILLER { color:var(--jaune); } .DEGRADE { color:var(--orange); }
+  .CRITIQUE { color:var(--rouge); } .ARRET, .INCONNU { color:var(--gris); }
+  .graphes { display:grid; grid-template-columns:repeat(auto-fit,minmax(420px,1fr)); gap:12px; }
+  .graphe { background:var(--carte); border-radius:10px; padding:12px 14px; box-shadow:0 1px 3px rgba(0,0,0,.08); height:250px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid #e6e9ef; }
+  th { color:var(--gris); font-weight:600; font-size:12px; }
+  #erreur { color:var(--rouge); font-size:13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>PumpGuard AI – Surveillance de la pompe01 (Équipe 03)</h1>
+  <span id="maj">Connexion à l'API…</span>
+</header>
+<main>
+  <div id="erreur"></div>
+  <section class="cartes">
+    <div class="carte"><div class="titre">Score de santé (Fog)</div><div class="valeur" id="score">–</div><div class="sous" id="etat">–</div></div>
+    <div class="carte"><div class="titre">Vibration</div><div class="valeur" id="vib">–</div><div class="sous">mm/s RMS (ISO 10816-3)</div></div>
+    <div class="carte"><div class="titre">Température palier</div><div class="valeur" id="temp">–</div><div class="sous">°C (DHT22)</div></div>
+    <div class="carte"><div class="titre">Courant moteur</div><div class="valeur" id="courant">–</div><div class="sous">A (nominal 10 A)</div></div>
+    <div class="carte"><div class="titre">IA Edge (TinyML)</div><div class="valeur" id="iaEdge" style="font-size:19px">–</div><div class="sous" id="iaEdgeConf">–</div></div>
+    <div class="carte"><div class="titre">IA Fog / IA Cloud</div><div class="valeur" id="iaFog" style="font-size:19px">–</div><div class="sous" id="iaCloud">–</div></div>
+  </section>
+  <section class="graphes">
+    <div class="graphe"><canvas id="gScore"></canvas></div>
+    <div class="graphe"><canvas id="gVib"></canvas></div>
+    <div class="graphe"><canvas id="gTemp"></canvas></div>
+    <div class="graphe"><canvas id="gCourant"></canvas></div>
+  </section>
+  <section class="carte">
+    <div class="titre" style="margin-bottom:8px">Dernières alertes de l'Edge</div>
+    <table><thead><tr><th>Heure</th><th>Défaut</th><th>Score</th><th>Vibration</th><th>Température</th><th>Courant</th></tr></thead>
+    <tbody id="alertes"><tr><td colspan="6">Aucune alerte</td></tr></tbody></table>
+  </section>
+</main>
+<script>
+const N = 180;                      // ~3 min d'historique (1 mesure par seconde)
+const heure = ms => new Date(ms).toLocaleTimeString("fr-FR");
+const fixe = (v, n) => (v === null || v === undefined) ? "–" : Number(v).toFixed(n);
+
+function graphe(id, titre, couleur, ymax) {
+  return new Chart(document.getElementById(id), {
+    type: "line",
+    data: { labels: [], datasets: [{ label: titre, data: [], borderColor: couleur, backgroundColor: couleur + "22",
+            fill: true, pointRadius: 0, borderWidth: 2, tension: 0.2 }] },
+    options: { animation: false, maintainAspectRatio: false, plugins: { legend: { labels: { boxWidth: 12 } } },
+               scales: { x: { ticks: { maxTicksLimit: 6 } }, y: { beginAtZero: true, suggestedMax: ymax } } }
+  });
+}
+const gScore = graphe("gScore", "Score de santé (%)", "#1f3864", 100);
+const gVib = graphe("gVib", "Vibration (mm/s RMS)", "#c62828", 6);
+const gTemp = graphe("gTemp", "Température palier (°C)", "#e65100", 80);
+const gCourant = graphe("gCourant", "Courant moteur (A)", "#2e7d32", 20);
+
+function remplir(g, etiquettes, valeurs) {
+  g.data.labels = etiquettes; g.data.datasets[0].data = valeurs; g.update();
+}
+
+async function rafraichir() {
+  try {
+    const r = await fetch(`/api/mesures/dernieres?n=${N}&device=pompe01`);
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const lignes = (await r.json()).reverse();
+    const tele = lignes.filter(l => l.type === "telemetrie");
+    document.getElementById("erreur").textContent = "";
+    document.getElementById("maj").textContent = "Mis à jour à " + new Date().toLocaleTimeString("fr-FR") + " – " + lignes.length + " mesures";
+    if (tele.length) {
+      const d = tele[tele.length - 1];
+      const s = document.getElementById("score");
+      s.textContent = fixe(d.score_sante, 0) + " %"; s.className = "valeur " + (d.etat_sante || "");
+      const e = document.getElementById("etat"); e.textContent = d.etat_sante || "–"; e.className = "sous " + (d.etat_sante || "");
+      document.getElementById("vib").textContent = fixe(d.vib_vrms_mms, 2);
+      document.getElementById("temp").textContent = fixe(d.temp_c, 1);
+      document.getElementById("courant").textContent = fixe(d.courant_a, 2);
+      document.getElementById("iaEdge").textContent = d.ia_edge || "–";
+      document.getElementById("iaEdgeConf").textContent = d.ia_edge_conf != null ? "confiance " + fixe(d.ia_edge_conf, 2) : "non calculée";
+      document.getElementById("iaFog").textContent = d.ia_fog || "–";
+      document.getElementById("iaCloud").textContent = "Cloud : " + (d.ia_cloud || "–") + (d.ia_cloud_conf != null ? " (" + fixe(d.ia_cloud_conf, 2) + ")" : "");
+      const x = tele.map(l => heure(l.recu_cloud_ms));
+      remplir(gScore, x, tele.map(l => l.score_sante));
+      remplir(gVib, x, tele.map(l => l.vib_vrms_mms));
+      remplir(gTemp, x, tele.map(l => l.temp_c));
+      remplir(gCourant, x, tele.map(l => l.courant_a));
+    }
+    const alertes = lignes.filter(l => l.type === "alerte").reverse().slice(0, 8);
+    document.getElementById("alertes").innerHTML = alertes.length ? alertes.map(a =>
+      `<tr><td>${heure(a.recu_cloud_ms)}</td><td>${a.defaut || "–"}</td><td class="${a.etat_sante || ""}">${fixe(a.score_sante, 0)} %</td>` +
+      `<td>${fixe(a.vib_vrms_mms, 2)} mm/s</td><td>${fixe(a.temp_c, 1)} °C</td><td>${fixe(a.courant_a, 2)} A</td></tr>`).join("")
+      : '<tr><td colspan="6">Aucune alerte</td></tr>';
+  } catch (err) {
+    document.getElementById("erreur").textContent = "API Cloud injoignable : " + err.message;
+  }
+}
+rafraichir();
+setInterval(rafraichir, 3000);
+</script>
+</body>
+</html>
