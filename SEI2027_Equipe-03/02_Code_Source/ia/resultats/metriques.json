@@ -1,0 +1,320 @@
+{
+  "version": "j3-1",
+  "decoupage": {
+    "apprentissage": 2100,
+    "validation": 450,
+    "test": 450
+  },
+  "resultats": [
+    {
+      "modele": "R0 Règles Jalon 2",
+      "exactitude": 0.9267,
+      "f1_macro": 0.9291,
+      "matrice_confusion": [
+        [
+          90,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          4,
+          86,
+          0,
+          0,
+          0
+        ],
+        [
+          4,
+          0,
+          86,
+          0,
+          0
+        ],
+        [
+          18,
+          0,
+          1,
+          71,
+          0
+        ],
+        [
+          6,
+          0,
+          0,
+          0,
+          84
+        ]
+      ],
+      "placement": "Edge (Jalon 2)",
+      "parametres": 0,
+      "taille_octets": 0,
+      "inference_us_pc": null
+    },
+    {
+      "modele": "M1 Arbre de décision (prof. 4)",
+      "exactitude": 0.9956,
+      "f1_macro": 0.9956,
+      "matrice_confusion": [
+        [
+          89,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          90,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          89,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          90,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          90
+        ]
+      ],
+      "placement": "référence",
+      "parametres": 15,
+      "taille_octets": null,
+      "inference_us_pc": 52.0
+    },
+    {
+      "modele": "M2 MLP 5-16-8-5 float32",
+      "exactitude": 0.9889,
+      "f1_macro": 0.9889,
+      "matrice_confusion": [
+        [
+          89,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          87,
+          0,
+          3,
+          0
+        ],
+        [
+          1,
+          0,
+          89,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          90,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          90
+        ]
+      ],
+      "placement": "Cloud (avant compression)",
+      "parametres": 277,
+      "taille_octets": 1108,
+      "inference_us_pc": 66.4,
+      "exactitude_validation": 0.9933
+    },
+    {
+      "modele": "M2q MLP 5-16-8-5 int8 (TinyML)",
+      "exactitude": 0.9889,
+      "f1_macro": 0.9889,
+      "matrice_confusion": [
+        [
+          89,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          87,
+          0,
+          3,
+          0
+        ],
+        [
+          1,
+          0,
+          89,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          90,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          90
+        ]
+      ],
+      "placement": "Edge (ESP32)",
+      "parametres": 277,
+      "taille_octets": 376,
+      "inference_us_pc": null,
+      "accord_float_int8": 1.0
+    },
+    {
+      "modele": "M3 Forêt aléatoire (100 arbres)",
+      "exactitude": 1.0,
+      "f1_macro": 1.0,
+      "matrice_confusion": [
+        [
+          90,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          90,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          90,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          90,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          90
+        ]
+      ],
+      "placement": "Fog (Docker)",
+      "parametres": 4740,
+      "taille_octets": 117782,
+      "inference_us_pc": 2585.5
+    },
+    {
+      "modele": "M4 Gradient boosting (200 itérations)",
+      "exactitude": 1.0,
+      "f1_macro": 1.0,
+      "matrice_confusion": [
+        [
+          90,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          90,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          90,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          90,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          90
+        ]
+      ],
+      "placement": "Cloud (FastAPI)",
+      "parametres": null,
+      "taille_octets": 311822,
+      "inference_us_pc": 11443.9
+    }
+  ],
+  "scenarios_wokwi": {
+    "normal (0 g, 45 °C, 10,15 A)": {
+      "edge_int8": "normal",
+      "confiance_edge": 0.987,
+      "fog_rf": "normal",
+      "cloud_hgb": "normal"
+    },
+    "balourd (Y = 0,15 g)": {
+      "edge_int8": "balourd",
+      "confiance_edge": 1.0,
+      "fog_rf": "balourd",
+      "cloud_hgb": "balourd"
+    },
+    "desalignement (X = 0,10 g)": {
+      "edge_int8": "desalignement",
+      "confiance_edge": 0.999,
+      "fog_rf": "desalignement",
+      "cloud_hgb": "desalignement"
+    },
+    "cavitation (X = 0,05 g, 6,8 A)": {
+      "edge_int8": "cavitation",
+      "confiance_edge": 0.672,
+      "fog_rf": "cavitation",
+      "cloud_hgb": "cavitation"
+    },
+    "surchauffe (DHT22 = 78 °C)": {
+      "edge_int8": "surchauffe",
+      "confiance_edge": 0.99,
+      "fog_rf": "surchauffe",
+      "cloud_hgb": "surchauffe"
+    }
+  }
+}
