@@ -2,7 +2,7 @@
  * =============================================================================
  *  Projet  : Maintenance prédictive d'une pompe industrielle
  *            par analyse vibratoire multicouche AIoT (Edge - Fog - Cloud)
- *  Fichier : 02_Code_Source/edge/sketch.ino            Jalon 2 (prototype)
+ *  Fichier : 02_Code_Source/edge/sketch.ino            Jalon 3 (TinyML)
  *  Cible   : ESP32 DevKit C v4, simulé sous Wokwi
  *  Module  : Systèmes embarqués et IoT - M2 I2A - UMBB 2026-2027
  * =============================================================================
@@ -17,8 +17,13 @@
  *       potentiomètre (courant moteur simulé) ; prétraitement (retrait de la
  *       gravité, filtre passe-bas exponentiel, RMS glissant, normalisation
  *       min-max) ; JSON horodaté (champ "ts", epoch ms synchronisé NTP).
- *  Edge : classification par règles / seuils (zones ISO 10816-3), alerte
- *       locale par LED en < 50 ms, publication MQTT vers le Fog.
+ *  Edge : alerte de sécurité par règles / seuils (zones ISO 10816-3) à chaque
+ *       échantillon (LED en < 50 ms) + diagnostic TinyML chaque seconde :
+ *       perceptron 5-16-8-5 à poids int8 (modele_mlp.h, généré par
+ *       ia/entrainer.py) qui classe la fenêtre de 1 s en normal, balourd,
+ *       desalignement, cavitation ou surchauffe ; publication MQTT vers le Fog.
+ *
+ *  Fichiers du projet Wokwi : sketch.ino, modele_mlp.h, diagram.json, libraries.txt
  *
  *  Câblage (voir diagram.json)
  *  ---------------------------
@@ -51,13 +56,14 @@
 #include <sys/time.h>
 #include <math.h>
 #include <string.h>
+#include "modele_mlp.h"   // modèle TinyML (poids int8 + inférence), généré par ia/entrainer.py
 
 // =============================================================================
 // 1. Configuration générale
 // =============================================================================
 #define TEAM_ID     "equipe03"          // numéro de l équipe
 #define DEVICE_ID   "pompe01"
-#define FW_VERSION  "1.0.0-J2"
+#define FW_VERSION  "1.1.0-J3"
 
 static const char*    WIFI_SSID    = "Wokwi-GUEST";
 static const char*    WIFI_PASS    = "";
@@ -110,6 +116,7 @@ static const char* TOPIC_CONFIG     = "m2i2a/" TEAM_ID "/fog/" DEVICE_ID "/confi
 #define I_NOMINAL_A     10.0f       // courant nominal du moteur (plaque signalétique simulée)
 #define I_ARRET_A       0.5f        // en dessous : pompe considérée à l'arrêt
 #define HYSTERESIS      0.90f       // fin d'alerte quand toutes les grandeurs < 90 % du seuil
+#define IA_CONF_MIN     0.60f       // confiance minimale pour qu'un défaut TinyML lève un avertissement
 
 // =============================================================================
 // 2. Types échangés entre les tâches
@@ -134,6 +141,7 @@ typedef struct {                // taskProc -> taskCom (file qSortie)
   uint32_t uptime_ms;
   float vib_rms_g, vib_pic_g, vib_crete, vib_vrms_mms, vib_inst_mms;
   float ax_moy, ay_moy, az_moy;
+  float rms_x_g, rms_y_g, rms_z_g;   // RMS par axe sur 1 s (entrées du modèle TinyML)
   float temp_c, hum_pct, courant_a;
   float n_vib, n_temp, n_courant;
   uint8_t  etat;
@@ -143,6 +151,9 @@ typedef struct {                // taskProc -> taskCom (file qSortie)
   uint32_t erreurs_i2c;
   uint32_t heap_libre;
   uint32_t version_seuils;
+  char     ia_classe[16];       // classe prédite par le modèle TinyML ("" si non calculée)
+  float    ia_conf;             // probabilité de la classe prédite (softmax)
+  uint32_t ia_us;               // durée de l'inférence sur l'ESP32 [I]
 } MessageSortant;
 
 typedef struct {                // seuils partagés (protégés par mtxSeuils)
@@ -230,7 +241,8 @@ static bool lireMPU(float& ax, float& ay, float& az) {
   return true;
 }
 
-// Classification par règles (Jalon 2) ; sera remplacée par le modèle TinyML au Jalon 3
+// Classification de sécurité par règles (Jalon 2), conservée au Jalon 3 pour l'alerte
+// critique instantanée ; le diagnostic fin est fait par le modèle TinyML (§ 7, e)
 static EtatPompe classer(float vrms_mms, float temp_c, float courant_a, const Seuils& s) {
   bool tempOk = !isnan(temp_c);
   if (vrms_mms >= s.vib_crit_mms || (tempOk && temp_c >= s.temp_crit_c) ||
@@ -323,6 +335,8 @@ void taskProc(void* param) {
 
   // Accumulateurs de la fenêtre de 1 s
   double sommeCarres = 0.0, sx = 0.0, sy = 0.0, sz = 0.0, sCourant = 0.0;
+  double sdx2 = 0.0, sdy2 = 0.0, sdz2 = 0.0;   // sommes des carrés par axe (RMS par axe)
+  int    derniereClasseIA = -1;
   float  pic = 0.0f;
   uint16_t nFen = 0;
 
@@ -423,6 +437,7 @@ void taskProc(void* param) {
     sommeCarres += (double)vibInst * vibInst;
     if (vibInst > pic) pic = vibInst;
     sx += e.ax; sy += e.ay; sz += e.az;
+    sdx2 += (double)dx * dx; sdy2 += (double)dy * dy; sdz2 += (double)dz * dz;
     sCourant += courantInst;
     nFen++;
 
@@ -432,7 +447,36 @@ void taskProc(void* param) {
       float crete    = (rms > 1e-4f) ? (pic / rms) : 0.0f;
       float iMoy     = (float)(sCourant / nFen);
       float axm = (float)(sx / nFen), aym = (float)(sy / nFen), azm = (float)(sz / nFen);
+      float rmsX = sqrtf((float)(sdx2 / nFen));
+      float rmsY = sqrtf((float)(sdy2 / nFen));
+      float rmsZ = sqrtf((float)(sdz2 / nFen));
       EtatPompe etat = classer(vrms, e.temp_c, iMoy, s);
+
+      // (f) Diagnostic TinyML (Jalon 3) : mêmes entrées normalisées que dans
+      //     04_Donnees/generer_dataset.py. Non calculé si la pompe est à l'arrêt
+      //     ou si la température n'est pas encore disponible.
+      int   classeIA = -1;
+      float confIA = 0.0f;
+      uint32_t dureeIA = 0;
+      if (iMoy > I_ARRET_A && !isnan(e.temp_c)) {
+        float x[MLP_N_ENTREES] = {
+          borner01(rmsX * K_G_VERS_MMS / VIB_MAX_MMS),
+          borner01(rmsY * K_G_VERS_MMS / VIB_MAX_MMS),
+          borner01(rmsZ * K_G_VERS_MMS / VIB_MAX_MMS),
+          borner01((e.temp_c - TEMP_MIN_C) / (TEMP_MAX_C - TEMP_MIN_C)),
+          borner01(iMoy / I_PLEINE_ECH_A)
+        };
+        uint32_t t0 = micros();
+        classeIA = mlpPredire(x, &confIA);
+        dureeIA = micros() - t0;
+        // Un défaut reconnu avec assez de confiance lève au moins un avertissement
+        if (classeIA != 0 && confIA >= IA_CONF_MIN && etat == ETAT_NORMAL) etat = ETAT_AVERTISSEMENT;
+        if (classeIA != derniereClasseIA) {
+          Serial.printf("[IA] Classe TinyML : %s (confiance %.2f, inference %lu us)\n",
+                        MLP_CLASSES[classeIA], confIA, (unsigned long)dureeIA);
+          derniereClasseIA = classeIA;
+        }
+      }
 
       digitalWrite(PIN_LED_JAUNE, (etat == ETAT_AVERTISSEMENT) ? HIGH : LOW);
 
@@ -448,6 +492,7 @@ void taskProc(void* param) {
       m.vib_vrms_mms = vrms;
       m.vib_inst_mms = vibInstMms;
       m.ax_moy = axm; m.ay_moy = aym; m.az_moy = azm;
+      m.rms_x_g = rmsX; m.rms_y_g = rmsY; m.rms_z_g = rmsZ;
       m.temp_c = e.temp_c;
       m.hum_pct = e.hum_pct;
       m.courant_a = iMoy;
@@ -462,9 +507,13 @@ void taskProc(void* param) {
       m.erreurs_i2c = erreursI2C;
       m.heap_libre = ESP.getFreeHeap();
       m.version_seuils = s.version;
+      if (classeIA >= 0) strncpy(m.ia_classe, MLP_CLASSES[classeIA], sizeof(m.ia_classe) - 1);
+      m.ia_conf = confIA;
+      m.ia_us = dureeIA;
       if (xQueueSend(qSortie, &m, 0) != pdTRUE) pertesSortie++;   // file pleine = réseau absent > 20 s
 
       sommeCarres = 0.0; sx = sy = sz = 0.0; sCourant = 0.0; pic = 0.0f; nFen = 0;
+      sdx2 = sdy2 = sdz2 = 0.0;
     }
   }
 }
@@ -495,6 +544,11 @@ static size_t serialiser(const MessageSortant& m, char* tampon, size_t taille) {
   ajouterFlottant(d, "ax_g",         m.ax_moy,       0.001f);
   ajouterFlottant(d, "ay_g",         m.ay_moy,       0.001f);
   ajouterFlottant(d, "az_g",         m.az_moy,       0.001f);
+  if (m.type == MSG_TELEMETRIE) {
+    ajouterFlottant(d, "rms_x_g",    m.rms_x_g,      0.0001f);
+    ajouterFlottant(d, "rms_y_g",    m.rms_y_g,      0.0001f);
+    ajouterFlottant(d, "rms_z_g",    m.rms_z_g,      0.0001f);
+  }
   ajouterFlottant(d, "temp_c",       m.temp_c,       0.1f);
   ajouterFlottant(d, "hum_pct",      m.hum_pct,      0.1f);
   ajouterFlottant(d, "courant_a",    m.courant_a,    0.01f);
@@ -509,6 +563,12 @@ static size_t serialiser(const MessageSortant& m, char* tampon, size_t taille) {
   d["err_i2c"] = m.erreurs_i2c;
   d["heap"] = m.heap_libre;
   d["v_seuils"] = m.version_seuils;
+  if (m.type == MSG_TELEMETRIE) {               // résultat du modèle TinyML (Jalon 3)
+    if (m.ia_classe[0]) d["ia_classe"] = m.ia_classe; else d["ia_classe"] = nullptr;
+    ajouterFlottant(d, "ia_conf", m.ia_classe[0] ? m.ia_conf : NAN, 0.001f);
+    d["ia_us"] = m.ia_us;
+    d["ia_v"] = MLP_VERSION;
+  }
   return serializeJson(d, tampon, taille);
 }
 
@@ -644,7 +704,7 @@ void setup() {
   Serial.begin(115200);
   delay(200);
   Serial.println();
-  Serial.println("=== Pompe01 - Noeud Edge AIoT (Jalon 2) - " FW_VERSION " ===");
+  Serial.println("=== Pompe01 - Noeud Edge AIoT (Jalon 3, TinyML " MLP_VERSION ") - " FW_VERSION " ===");
 
   pinMode(PIN_LED_ROUGE, OUTPUT);
   pinMode(PIN_LED_JAUNE, OUTPUT);
